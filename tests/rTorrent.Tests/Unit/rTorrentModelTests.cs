@@ -56,7 +56,7 @@ public class rTorrentModelTests
     {
         var sut = new TorrentDMultiCallCommand("active", "d.name=");
 
-        Assert.Equal("d.multicall2", sut.Command);
+        Assert.Equal("d.multicall", sut.Command);
         // Parameters: ["", "active", "d.name="]
         Assert.Equal(3, sut.Parameters.Count);
         Assert.Equal("", sut.Parameters[0].Parameter);

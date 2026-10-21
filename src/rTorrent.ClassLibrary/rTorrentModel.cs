@@ -43,7 +43,7 @@ namespace rTorrentLib.Model
         public string View { get; }
 
         public TorrentDMultiCallCommand(string view = "main", params string[] parameters) :
-            base("d.multicall2", AddParameters(view, parameters))
+            base("d.multicall", AddParameters(view, parameters))
         {
             View = view;
         }

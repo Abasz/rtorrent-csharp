@@ -4,6 +4,8 @@ Interface written in C# for communicating with the rTorrent client via its XMLRP
 
 Its important that the interface connects directly to rTorrent's XMLRPC port (i.e. no need to set up Apache/Nginx scgi port)
 
+Requires rTorrent 0.16.15 or newer, as `TorrentDMultiCallCommand` sends `d.multicall` (`d.multicall2` is deprecated from 0.16.16). On older versions `d.multicall2` may still be sent with a plain `TorrentCommand`.
+
 Parsing the command objects to the appropriate XMLRPC format is taken care of automatically.
 
 In the [rTorrent Handbook](https://rtorrent-docs.readthedocs.io/en/latest/) one may find the community maintained comprehensive manual and user guide for the rTorrent XMLRPC interface with detailed command reference.
