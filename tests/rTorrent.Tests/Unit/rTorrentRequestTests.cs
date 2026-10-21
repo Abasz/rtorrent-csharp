@@ -32,6 +32,18 @@ public class rTorrentRequestTests
     }
 
     [Fact]
+    public void GivenCommand_SerialisesMethodNameBeforeParams()
+    {
+        var commands = new List<TorrentCommand> { new("d.name", "abc123") };
+        var sut = new rTorrentRequest(commands);
+
+        var methodNameIndex = sut.CommandString.IndexOf("<name>methodName</name>", StringComparison.Ordinal);
+        var paramsIndex = sut.CommandString.IndexOf("<name>params</name>", StringComparison.Ordinal);
+
+        Assert.True(methodNameIndex >= 0 && methodNameIndex < paramsIndex, "rTorrent 0.16.25+ requires methodName as the first member of each multicall struct");
+    }
+
+    [Fact]
     public void GivenEmptyCommandList_Throws()
     {
         Assert.Throws<NullReferenceException>(() =>
