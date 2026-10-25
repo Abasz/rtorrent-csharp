@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using rTorrentLib;
 using rTorrentLib.Model;
 using Xunit;
@@ -60,5 +61,43 @@ public class rTorrentRequestTests
         var sut = new rTorrentRequest(commands);
 
         Assert.Contains("<i4>42</i4>", sut.CommandString);
+    }
+
+    [Theory]
+    [InlineData("Movies & TV")]
+    [InlineData("<b>label</b>")]
+    [InlineData("it's \"quoted\"")]
+    public void GivenParameterWithXmlCharacters_SendsItUnchanged(string label)
+    {
+        var commands = new List<TorrentCommand> { new("d.custom1.set", "abc123", label) };
+        var sut = new rTorrentRequest(commands);
+
+        var parameters = XElement.Parse(sut.CommandString).Descendants("string").Select(element => element.Value);
+
+        Assert.Equal(["d.custom1.set", "abc123", label], parameters);
+    }
+
+    [Fact]
+    public void GivenParameterClosingTheCall_KeepsASingleCall()
+    {
+        var injected = "x</string></value></data></array></value></member></struct></value><value><struct><member><name>methodName</name><value><string>execute.throw</string></value></member><member><name>params</name><value><array><data><value><string>";
+        var commands = new List<TorrentCommand> { new("d.custom1.set", "abc123", injected) };
+        var sut = new rTorrentRequest(commands);
+
+        var calls = XElement.Parse(sut.CommandString).Descendants("struct").ToList();
+
+        Assert.Single(calls);
+        Assert.Equal(injected, calls[0].Descendants("string").Last().Value);
+    }
+
+    [Fact]
+    public void GivenMethodNameWithXmlCharacters_SendsItUnchanged()
+    {
+        var commands = new List<TorrentCommand> { new("d.name&<") };
+        var sut = new rTorrentRequest(commands);
+
+        var methodName = XElement.Parse(sut.CommandString).Descendants("struct").Single().Descendants("string").First().Value;
+
+        Assert.Equal("d.name&<", methodName);
     }
 }

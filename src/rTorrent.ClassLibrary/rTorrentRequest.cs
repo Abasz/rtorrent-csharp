@@ -1,3 +1,4 @@
+using System.Security;
 using System.Text;
 using System.Xml.Linq;
 
@@ -34,11 +35,11 @@ namespace rTorrentLib
             str.Append($"system.multicall</methodName><params><param><value><array><data>");
             foreach (var command in TorrentCommands)
             {
-                str.Append($"<value><struct><member><name>methodName</name><value><string>{command.Command}</string></value></member><member><name>params</name><value><array><data>");
+                str.Append($"<value><struct><member><name>methodName</name><value><string>{SecurityElement.Escape(command.Command)}</string></value></member><member><name>params</name><value><array><data>");
 
                 foreach (var param in command.Parameters)
                 {
-                    str.Append($"<value><{param.Type}>{param.Parameter}</{param.Type}></value>");
+                    str.Append($"<value><{param.Type}>{SecurityElement.Escape(param.Parameter.ToString())}</{param.Type}></value>");
                 }
                 str.Append("</data></array></value></member></struct></value>");
             }
